@@ -1,8 +1,10 @@
+`
+
 # Budgets Feature — Design Document
 
-**Status:** Approved  
-**Created:** 2026-05-12  
-**Scope:** Mobile (Flutter) only — backend/web changes deferred  
+**Status:** Approved
+**Created:** 2026-05-12
+**Scope:** Mobile (Flutter) only — backend/web changes deferred
 
 ---
 
@@ -12,21 +14,21 @@ Implement the budgets feature end-to-end on the Flutter mobile app. The backend 
 
 ### What exists today
 
-| Layer | Status |
-|-------|--------|
-| DB Schema (Prisma) | ✅ Basic Budget model (scope, categoryId, amountBase, periodType, dates) |
-| Backend API (NestJS) | ✅ Full CRUD + BudgetAlertsService (80%/100% FCM push) |
-| Mobile DB (Drift) | ✅ Budgets table + BudgetDao with CRUD + watch |
-| Mobile Providers | ⚠️ BudgetProgress model + budgetProgressListProvider (basic) |
-| Mobile UI — List | ⚠️ BudgetsScreen + BudgetCard render, FAB is TODO |
-| Mobile UI — Detail | ⚠️ BudgetDetailScreen shows progress, edit is TODO |
-| Add/Edit Budget | ❌ No bottom sheet or form |
-| Delete Budget | ❌ No UI |
-| Rolling periods | ❌ Basic startDate→endDate/now only |
-| Per-currency | ❌ No currency field on budgets |
-| Flexible categories | ❌ Single category only |
-| Period history | ❌ Not implemented |
-| Budget-aware tx entry | ❌ Not implemented |
+| Layer                 | Status                                                                   |
+| --------------------- | ------------------------------------------------------------------------ |
+| DB Schema (Prisma)    | ✅ Basic Budget model (scope, categoryId, amountBase, periodType, dates) |
+| Backend API (NestJS)  | ✅ Full CRUD + BudgetAlertsService (80%/100% FCM push)                   |
+| Mobile DB (Drift)     | ✅ Budgets table + BudgetDao with CRUD + watch                           |
+| Mobile Providers      | ⚠️ BudgetProgress model + budgetProgressListProvider (basic)           |
+| Mobile UI — List     | ⚠️ BudgetsScreen + BudgetCard render, FAB is TODO                      |
+| Mobile UI — Detail   | ⚠️ BudgetDetailScreen shows progress, edit is TODO                     |
+| Add/Edit Budget       | ❌ No bottom sheet or form                                               |
+| Delete Budget         | ❌ No UI                                                                 |
+| Rolling periods       | ❌ Basic startDate→endDate/now only                                     |
+| Per-currency          | ❌ No currency field on budgets                                          |
+| Flexible categories   | ❌ Single category only                                                  |
+| Period history        | ❌ Not implemented                                                       |
+| Budget-aware tx entry | ❌ Not implemented                                                       |
 
 ### What this design adds
 
@@ -166,13 +168,13 @@ class BudgetPeriod {
 
 ### Behavior
 
-| Scenario | Input | Output |
-|----------|-------|--------|
-| Monthly, recurring | startDate: Jan 1, today: May 12 | Window: May 1–31, periodIndex: 4 |
-| Weekly, recurring | startDate: May 5, today: May 12 | Window: May 12–18, periodIndex: 1 |
-| Fortnightly, recurring | startDate: May 1, today: May 12 | Window: May 1–14, periodIndex: 0 |
-| Custom (one-shot) | startDate: Apr 1, endDate: Jun 30 | Fixed: Apr 1–Jun 30, periodIndex: 0 |
-| Non-recurring monthly | startDate: Apr 1, isRecurring: false | Window: Apr 1–30 only, expired after |
+| Scenario               | Input                                | Output                                |
+| ---------------------- | ------------------------------------ | ------------------------------------- |
+| Monthly, recurring     | startDate: Jan 1, today: May 12      | Window: May 1–31, periodIndex: 4     |
+| Weekly, recurring      | startDate: May 5, today: May 12      | Window: May 12–18, periodIndex: 1    |
+| Fortnightly, recurring | startDate: May 1, today: May 12      | Window: May 1–14, periodIndex: 0     |
+| Custom (one-shot)      | startDate: Apr 1, endDate: Jun 30    | Fixed: Apr 1–Jun 30, periodIndex: 0  |
+| Non-recurring monthly  | startDate: Apr 1, isRecurring: false | Window: Apr 1–30 only, expired after |
 
 ### API
 
@@ -226,11 +228,11 @@ class BudgetProgress {
 
 ### Provider architecture
 
-| Provider | Type | Purpose |
-|----------|------|---------|
-| `budgetProgressListProvider` | `FutureProvider<List<BudgetProgress>>` | Reworked — uses PeriodCalculator + currency + scope filtering |
-| `activeBudgetWarningsProvider` | `Provider<List<BudgetProgress>>` | Derived — filters to budgets ≥90%. Used by TransactionBottomSheet |
-| `budgetHistoryProvider(budgetId)` | `FutureProvider.family<List<BudgetPeriodHistory>, String>` | Past periods + spent amounts for history screen |
+| Provider                            | Type                                                         | Purpose                                                             |
+| ----------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------- |
+| `budgetProgressListProvider`      | `FutureProvider<List<BudgetProgress>>`                     | Reworked — uses PeriodCalculator + currency + scope filtering      |
+| `activeBudgetWarningsProvider`    | `Provider<List<BudgetProgress>>`                           | Derived — filters to budgets ≥90%. Used by TransactionBottomSheet |
+| `budgetHistoryProvider(budgetId)` | `FutureProvider.family<List<BudgetPeriodHistory>, String>` | Past periods + spent amounts for history screen                     |
 
 ### New DAO methods on `TransactionDao`
 
@@ -283,18 +285,19 @@ Follows `TransactionBottomSheet` pattern — `ConsumerStatefulWidget` via `showM
 
 **Form fields:**
 
-| Field | Widget | Required | Notes |
-|-------|--------|----------|-------|
-| Scope Type | `SegmentedButton` | Yes | `[All]` `[Include]` `[Exclude]` |
-| Categories | Multi-select checklist | If include/exclude | Shows parent categories, checkbox per category |
-| Amount | `TextField` (numeric) | Yes | Budget limit |
-| Currency | `CurrencyPrefixDropdown` | Yes | Reuses existing widget |
-| Period Type | `SegmentedButton` | Yes | `[Weekly]` `[Fortnightly]` `[Monthly]` `[Custom]` |
-| Recurring | `SwitchListTile` | Yes | Default: on. Disabled when custom |
-| Start Date | `TextButton` + `DatePicker` | Yes | Defaults to today |
-| End Date | `TextButton` + `DatePicker` | If !recurring or custom | Required when not recurring |
+| Field       | Widget                          | Required                | Notes                                                     |
+| ----------- | ------------------------------- | ----------------------- | --------------------------------------------------------- |
+| Scope Type  | `SegmentedButton`             | Yes                     | `[All]` `[Include]` `[Exclude]`                     |
+| Categories  | Multi-select checklist          | If include/exclude      | Shows parent categories, checkbox per category            |
+| Amount      | `TextField` (numeric)         | Yes                     | Budget limit                                              |
+| Currency    | `CurrencyPrefixDropdown`      | Yes                     | Reuses existing widget                                    |
+| Period Type | `SegmentedButton`             | Yes                     | `[Weekly]` `[Fortnightly]` `[Monthly]` `[Custom]` |
+| Recurring   | `SwitchListTile`              | Yes                     | Default: on. Disabled when custom                         |
+| Start Date  | `TextButton` + `DatePicker` | Yes                     | Defaults to today                                         |
+| End Date    | `TextButton` + `DatePicker` | If !recurring or custom | Required when not recurring                               |
 
 **Behavior:**
+
 - `All` → hide category checklist
 - `Include`/`Exclude` → show multi-select checklist of parent categories
 - `Custom` periodType → force `isRecurring = false`, show endDate picker
@@ -304,12 +307,12 @@ Follows `TransactionBottomSheet` pattern — `ConsumerStatefulWidget` via `showM
 
 **Budget card label:**
 
-| Scope | Display |
-|-------|---------|
-| `all` | "All categories" |
-| `include` (1) | "Food & dining" |
-| `include` (2+) | "Food, Groceries +1 more" |
-| `exclude` (1) | "All except Transport" |
+| Scope            | Display                               |
+| ---------------- | ------------------------------------- |
+| `all`          | "All categories"                      |
+| `include` (1)  | "Food & dining"                       |
+| `include` (2+) | "Food, Groceries +1 more"             |
+| `exclude` (1)  | "All except Transport"                |
 | `exclude` (2+) | "All except Transport, Bills +1 more" |
 
 ### 5b. `BudgetDetailScreen` (updated)
@@ -368,25 +371,25 @@ When `PeriodCalculator.currentPeriod(budget).periodIndex` differs from last eval
 
 ### Platform-specific delivery (future)
 
-| Platform | Method |
-|----------|--------|
-| Mobile | Local push notification (this design) |
-| Web | Toast notification (noted in PRD, not implemented yet) |
-| Backend | FCM push (existing, supplements local) |
+| Platform | Method                                                 |
+| -------- | ------------------------------------------------------ |
+| Mobile   | Local push notification (this design)                  |
+| Web      | Toast notification (noted in PRD, not implemented yet) |
+| Backend  | FCM push (existing, supplements local)                 |
 
 ---
 
 ## 7. Edge Cases
 
-| Scenario | Handling |
-|----------|----------|
-| Budget created mid-period | Current period starts at `startDate` |
-| Category deleted | Remove ID from JSON array. If `include` becomes empty → deactivate budget |
-| Currency with no transactions | Shows 0% used, no alerts |
-| Very old recurring budget | `pastPeriods()` capped at 52 periods |
-| Expense deleted drops below threshold | Flags reset when < 75% |
-| Multiple budgets match one transaction | Each evaluated independently |
-| Non-recurring budget after endDate | `isExpired = true`, shows "Expired" badge |
+| Scenario                               | Handling                                                                     |
+| -------------------------------------- | ---------------------------------------------------------------------------- |
+| Budget created mid-period              | Current period starts at `startDate`                                       |
+| Category deleted                       | Remove ID from JSON array. If `include` becomes empty → deactivate budget |
+| Currency with no transactions          | Shows 0% used, no alerts                                                     |
+| Very old recurring budget              | `pastPeriods()` capped at 52 periods                                       |
+| Expense deleted drops below threshold  | Flags reset when < 75%                                                       |
+| Multiple budgets match one transaction | Each evaluated independently                                                 |
+| Non-recurring budget after endDate     | `isExpired = true`, shows "Expired" badge                                  |
 
 ---
 
@@ -394,28 +397,28 @@ When `PeriodCalculator.currentPeriod(budget).periodIndex` differs from last eval
 
 ### New files
 
-| File | Purpose |
-|------|---------|
-| `lib/features/budgets/utils/budget_period_calculator.dart` | Pure period calculation utility |
-| `lib/features/budgets/widgets/budget_bottom_sheet.dart` | Create/Edit budget form |
-| `lib/features/budgets/screens/budget_history_screen.dart` | Past period history |
+| File                                                                | Purpose                          |
+| ------------------------------------------------------------------- | -------------------------------- |
+| `lib/features/budgets/utils/budget_period_calculator.dart`        | Pure period calculation utility  |
+| `lib/features/budgets/widgets/budget_bottom_sheet.dart`           | Create/Edit budget form          |
+| `lib/features/budgets/screens/budget_history_screen.dart`         | Past period history              |
 | `lib/features/budgets/providers/budget_notification_service.dart` | Local notification trigger logic |
 
 ### Modified files
 
-| File | Changes |
-|------|---------|
-| `lib/core/database/tables.dart` | Update `Budgets` table (scopeType, categoryIds, currency, isRecurring, notified75/90) |
-| `lib/core/database/database.dart` | Migration v4 |
-| `lib/core/database/daos/budget_dao.dart` | Add/update methods for new schema |
-| `lib/core/database/daos/transaction_dao.dart` | Add currency+category sum methods |
-| `lib/features/budgets/providers/budget_providers.dart` | Rework BudgetProgress with PeriodCalculator + scope logic |
-| `lib/features/budgets/screens/budgets_screen.dart` | Wire FAB → BudgetBottomSheet, update card labels |
-| `lib/features/budgets/screens/budget_detail_screen.dart` | Wire edit/delete/history buttons |
-| `lib/features/budgets/widgets/budget_card.dart` | Show currency, scope label, updated thresholds |
-| `lib/features/transactions/widgets/transaction_bottom_sheet.dart` | Add budget warning when ≥90% |
-| `lib/core/router/app_router.dart` | Add `/budgets/:id/history` route |
-| `docs/prd-project-pet.md` | ✅ Already updated (§13) |
+| File                                                                | Changes                                                                                 |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `lib/core/database/tables.dart`                                   | Update `Budgets` table (scopeType, categoryIds, currency, isRecurring, notified75/90) |
+| `lib/core/database/database.dart`                                 | Migration v4                                                                            |
+| `lib/core/database/daos/budget_dao.dart`                          | Add/update methods for new schema                                                       |
+| `lib/core/database/daos/transaction_dao.dart`                     | Add currency+category sum methods                                                       |
+| `lib/features/budgets/providers/budget_providers.dart`            | Rework BudgetProgress with PeriodCalculator + scope logic                               |
+| `lib/features/budgets/screens/budgets_screen.dart`                | Wire FAB → BudgetBottomSheet, update card labels                                       |
+| `lib/features/budgets/screens/budget_detail_screen.dart`          | Wire edit/delete/history buttons                                                        |
+| `lib/features/budgets/widgets/budget_card.dart`                   | Show currency, scope label, updated thresholds                                          |
+| `lib/features/transactions/widgets/transaction_bottom_sheet.dart` | Add budget warning when ≥90%                                                           |
+| `lib/core/router/app_router.dart`                                 | Add `/budgets/:id/history` route                                                      |
+| `docs/prd-project-pet.md`                                         | ✅ Already updated (§13)                                                               |
 
 ---
 

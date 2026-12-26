@@ -31,11 +31,11 @@
           {
             "name": "oma-hook-PostToolUse",
             "type": "command",
-            "command": "\"$GROK_WORKSPACE_ROOT/.grok/hooks/oma-hook.sh\" --vendor 'grok' --event 'PostToolUse' --matcher 'hashline_edit|apply_patch|create_file|write_file|edit_file|str_replace'",
-            "timeout": 10
+            "command": "\"$GROK_WORKSPACE_ROOT/.grok/hooks/oma-hook.sh\" --vendor 'grok' --event 'PostToolUse' --matcher 'search_replace|write|hashline_edit|apply_patch|create_file|write_file|edit_file|str_replace|read_file|hashline_read|run_terminal_command|run_terminal_cmd'",
+            "timeout": 13
           }
         ],
-        "matcher": "hashline_edit|apply_patch|create_file|write_file|edit_file|str_replace"
+        "matcher": "search_replace|write|hashline_edit|apply_patch|create_file|write_file|edit_file|str_replace|read_file|hashline_read|run_terminal_command|run_terminal_cmd"
       }
     ],
     "Stop": [
